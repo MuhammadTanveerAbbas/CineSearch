@@ -94,7 +94,7 @@ const Footer = ({
           <strong>© 2026 CineSearch. Metadata and artwork from TMDB. This product uses the TMDB API but is not endorsed or certified by TMDB.</strong>
         </p>
         <div className="footer__bottom-links">
-          <a href="https://https://tanveer-v1-portfolio.netlify.app/" target="_blank" rel="noreferrer">Made By Tanveer</a>
+          <a href="https://tanveer-v1-portfolio.netlify.app/" target="_blank" rel="noreferrer">Made by Tanveer</a>
           <a href="https://react.dev" target="_blank" rel="noreferrer">React</a>
           <a href="https://vite.dev" target="_blank" rel="noreferrer">Vite</a>
           <a href="https://tailwindcss.com" target="_blank" rel="noreferrer">Tailwind CSS</a>

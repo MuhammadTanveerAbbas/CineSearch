@@ -14,10 +14,10 @@ const ClearIcon = () => (
 const Search = ({ searchTerm, setSearchTerm, variant = "default", placeholder }) => {
   const isCompact = variant === "compact";
   const resolvedPlaceholder =
-    placeholder || (isCompact ? "Search titles…" : "Search movies, shows, people…");
+    placeholder || (isCompact ? "Search titles…" : "Search films, series, people…");
 
   return (
-    <div className={`search ${isCompact ? "search--compact" : "search--hero"}`}>
+    <div className={`search ${isCompact ? "search--compact" : "search--hero"}`} role="search">
       <SearchIcon />
       <input
         type="search"
@@ -26,7 +26,9 @@ const Search = ({ searchTerm, setSearchTerm, variant = "default", placeholder })
         onChange={(e) => setSearchTerm(e.target.value)}
         aria-label="Search the catalogue"
         autoComplete="off"
+        autoCapitalize="off"
         spellCheck="false"
+        enterKeyHint="search"
       />
       {searchTerm ? (
         <button

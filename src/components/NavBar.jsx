@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import Search from "./Search.jsx";
+import { lenis } from "../main.jsx";
 
 const MenuIcon = () => (
   <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
@@ -20,7 +21,7 @@ const ChevronIcon = () => (
 );
 
 const BookmarkIcon = () => (
-  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+  <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
     <path d="M6 4h12v17l-6-4-6 4V4z" />
   </svg>
 );
@@ -31,6 +32,29 @@ const SparkIcon = () => (
     <path d="M18 15.5l.9 2.1 2.1.9-2.1.9-.9 2.1-.9-2.1-2.1-.9 2.1-.9.9-2.1Z" />
   </svg>
 );
+
+const FilmIcon = () => (
+  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <rect x="3" y="4" width="18" height="16" rx="2" />
+    <path d="M7 4v16M17 4v16M3 9h4M3 15h4M17 9h4M17 15h4" />
+  </svg>
+);
+
+const TvIcon = () => (
+  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <rect x="3" y="7" width="18" height="13" rx="2" />
+    <path d="m8 2 4 4 4-4" />
+  </svg>
+);
+
+const TrendIcon = () => (
+  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <path d="m3 17 6-6 4 4 8-8" />
+    <path d="M14 7h7v7" />
+  </svg>
+);
+
+const FOCUSABLE = 'button:not([disabled]), [href], input, select, textarea, [tabindex]:not([tabindex="-1"])';
 
 const NavBar = ({
   genres = [],
@@ -43,9 +67,12 @@ const NavBar = ({
   onMediaChange,
   onSurprise,
 }) => {
-  const [mobileOpen, setMobileOpen] = useState(false);
+  const [sidebarOpen, setSidebarOpen] = useState(false);
   const [genreOpen, setGenreOpen] = useState(false);
   const genreRef = useRef(null);
+  const sidebarRef = useRef(null);
+  const closeRef = useRef(null);
+  const toggleRef = useRef(null);
 
   useEffect(() => {
     if (!genreOpen) return undefined;
@@ -64,18 +91,56 @@ const NavBar = ({
   }, [genreOpen]);
 
   useEffect(() => {
-    if (!mobileOpen) return undefined;
+    if (!sidebarOpen) return undefined;
+    const toggleEl = toggleRef.current;
     const onKeyDown = (event) => {
-      if (event.key === "Escape") setMobileOpen(false);
+      if (event.key === "Escape") {
+        setSidebarOpen(false);
+        return;
+      }
+      if (event.key !== "Tab" || !sidebarRef.current) return;
+      const focusable = sidebarRef.current.querySelectorAll(FOCUSABLE);
+      if (!focusable.length) return;
+      const first = focusable[0];
+      const last = focusable[focusable.length - 1];
+      const active = document.activeElement;
+      if (!sidebarRef.current.contains(active)) {
+        event.preventDefault();
+        (event.shiftKey ? last : first).focus();
+      } else if (event.shiftKey && active === first) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && active === last) {
+        event.preventDefault();
+        first.focus();
+      }
     };
     document.addEventListener("keydown", onKeyDown);
-    return () => document.removeEventListener("keydown", onKeyDown);
-  }, [mobileOpen]);
+    lenis.stop();
+    document.body.style.overflow = "hidden";
+    closeRef.current?.focus();
+    return () => {
+      document.removeEventListener("keydown", onKeyDown);
+      lenis.start();
+      document.body.style.overflow = "";
+      toggleEl?.focus();
+    };
+  }, [sidebarOpen]);
+
+  useEffect(() => {
+    const query = window.matchMedia("(min-width: 1024px)");
+    const onChange = (event) => {
+      if (event.matches) setSidebarOpen(false);
+    };
+    query.addEventListener("change", onChange);
+    return () => query.removeEventListener("change", onChange);
+  }, []);
 
   const goTo = (id) => {
-    setMobileOpen(false);
+    setSidebarOpen(false);
     setGenreOpen(false);
-    document.getElementById(id)?.scrollIntoView({ behavior: "smooth", block: "start" });
+    const el = document.getElementById(id);
+    if (el) lenis.scrollTo(el, { offset: -80, duration: 1.2 });
   };
 
   const pickGenre = (name) => {
@@ -92,7 +157,7 @@ const NavBar = ({
           className="brand"
           onClick={(event) => {
             event.preventDefault();
-            window.scrollTo({ top: 0, behavior: "smooth" });
+            lenis.scrollTo(0, { duration: 1.2 });
           }}
         >
           <img src="/logo.webp" alt="" width="72" height="72" />
@@ -174,62 +239,111 @@ const NavBar = ({
             <Search searchTerm={searchTerm} setSearchTerm={setSearchTerm} variant="compact" />
           </div>
           <button
+            ref={toggleRef}
             type="button"
             className="navbar__toggle"
-            onClick={() => setMobileOpen((open) => !open)}
-            aria-expanded={mobileOpen}
-            aria-label={mobileOpen ? "Close menu" : "Open menu"}
+            onClick={() => setSidebarOpen((open) => !open)}
+            aria-expanded={sidebarOpen}
+            aria-controls="nav-sidebar"
+            aria-label={sidebarOpen ? "Close menu" : "Open menu"}
           >
-            {mobileOpen ? <CloseIcon /> : <MenuIcon />}
+            {sidebarOpen ? <CloseIcon /> : <MenuIcon />}
           </button>
         </div>
       </div>
 
-      {mobileOpen ? (
-        <div className="navbar__panel">
-          <div className="container">
-            <Search searchTerm={searchTerm} setSearchTerm={setSearchTerm} />
-            <nav className="navbar__panel-links" aria-label="Mobile navigation">
+      {sidebarOpen ? (
+        <div className="sidebar">
+          <div className="sidebar__scrim" onClick={() => setSidebarOpen(false)} aria-hidden="true" />
+          <aside
+            id="nav-sidebar"
+            ref={sidebarRef}
+            className="sidebar__panel"
+            role="dialog"
+            aria-modal="true"
+            aria-label="Menu"
+          >
+            <div className="sidebar__head">
+              <span className="sidebar__title">Menu</span>
+              <button
+                ref={closeRef}
+                type="button"
+                className="sidebar__close"
+                onClick={() => setSidebarOpen(false)}
+                aria-label="Close menu"
+              >
+                <CloseIcon />
+              </button>
+            </div>
+
+            <nav className="sidebar__links" aria-label="Mobile navigation">
               <button
                 type="button"
-                className={`nav-link ${mediaType === "movie" ? "is-active" : ""}`}
+                className={`sidebar__link ${mediaType === "movie" ? "is-active" : ""}`}
+                aria-current={mediaType === "movie" ? "page" : undefined}
                 onClick={() => {
                   onMediaChange?.("movie");
                   goTo("browse");
                 }}
               >
-                Movies
+                <FilmIcon /> Movies
               </button>
               <button
                 type="button"
-                className={`nav-link ${mediaType === "tv" ? "is-active" : ""}`}
+                className={`sidebar__link ${mediaType === "tv" ? "is-active" : ""}`}
+                aria-current={mediaType === "tv" ? "page" : undefined}
                 onClick={() => {
                   onMediaChange?.("tv");
                   goTo("browse");
                 }}
               >
-                TV
+                <TvIcon /> TV
               </button>
-              <button type="button" className="nav-link" onClick={() => goTo("trending")}>Trending</button>
-              <button type="button" className="nav-link nav-link--watch" onClick={() => goTo("watchlist")}>
+              <button type="button" className="sidebar__link" onClick={() => goTo("trending")}>
+                <TrendIcon /> Trending
+              </button>
+              <button type="button" className="sidebar__link" onClick={() => goTo("watchlist")}>
                 <BookmarkIcon /> Watchlist
                 <span className="nav-count">{watchlistCount}</span>
               </button>
             </nav>
-            <p className="navbar__panel-label">Browse by genre</p>
-            <div className="navbar__panel-genres">
-              {genres.map((genre) => (
+
+            <div className="sidebar__section">
+              <p className="sidebar__label">Genres</p>
+              <div className="sidebar__genres">
                 <button
-                  key={genre.id}
                   type="button"
-                  className={`chip ${selectedGenre === genre.name ? "is-active" : ""}`}
-                  onClick={() => pickGenre(genre.name)}
+                  className={`chip ${!selectedGenre ? "is-active" : ""}`}
+                  onClick={() => pickGenre("")}
                 >
-                  {genre.name}
+                  All
                 </button>
-              ))}
+                {genres.map((genre) => (
+                  <button
+                    key={genre.id}
+                    type="button"
+                    className={`chip ${selectedGenre === genre.name ? "is-active" : ""}`}
+                    onClick={() => pickGenre(genre.name)}
+                  >
+                    {genre.name}
+                  </button>
+                ))}
+              </div>
             </div>
-          </div>
+
+            <div className="sidebar__foot">
+              <button
+                type="button"
+                className="btn btn--outline"
+                onClick={() => {
+                  setSidebarOpen(false);
+                  onSurprise?.();
+                }}
+              >
+                <SparkIcon /> Surprise me
+              </button>
+            </div>
+          </aside>
         </div>
       ) : null}
     </header>

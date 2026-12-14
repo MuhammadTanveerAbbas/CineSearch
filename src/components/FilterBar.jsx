@@ -1,3 +1,5 @@
+import FilterSelect from "./FilterSelect.jsx";
+
 const SORT_OPTIONS = [
   { value: "popularity.desc", label: "Most popular" },
   { value: "vote_average.desc", label: "Top rated" },
@@ -27,12 +29,6 @@ const CalendarIcon = () => (
   <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
     <rect x="3" y="5" width="18" height="16" rx="2" />
     <path d="M16 3v4M8 3v4M3 11h18" />
-  </svg>
-);
-
-const ChevronIcon = () => (
-  <svg className="filter-select__chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-    <path d="m6 9 6 6 6-6" />
   </svg>
 );
 
@@ -108,39 +104,32 @@ const FilterBar = ({
       </div>
 
       <div className="filterbar__selects">
-        <label className="filter-select">
-          <span className="filter-select__icon" aria-hidden="true"><SortIcon /></span>
-          <span className="sr-only">Sort titles</span>
-          <select value={sortBy} onChange={(event) => setSortBy(event.target.value)}>
-            {sortOptions.map((option) => (
-              <option key={option.value} value={option.value}>{option.label}</option>
-            ))}
-          </select>
-          <ChevronIcon />
-        </label>
+        <FilterSelect
+          icon={<SortIcon />}
+          label="Sort titles"
+          value={sortBy}
+          options={sortOptions}
+          onChange={setSortBy}
+        />
 
-        <label className="filter-select">
-          <span className="filter-select__icon" aria-hidden="true"><CalendarIcon /></span>
-          <span className="sr-only">{isTv ? "Filter by first air year" : "Filter by release year"}</span>
-          <select value={selectedYear} onChange={(event) => setSelectedYear(event.target.value)}>
-            <option value="">All years</option>
-            {years.map((year) => (
-              <option key={year} value={year}>{year}</option>
-            ))}
-          </select>
-          <ChevronIcon />
-        </label>
+        <FilterSelect
+          icon={<CalendarIcon />}
+          label={isTv ? "First air year" : "Release year"}
+          value={selectedYear}
+          options={[
+            { value: "", label: "All years" },
+            ...years.map((year) => ({ value: String(year), label: String(year) })),
+          ]}
+          onChange={setSelectedYear}
+        />
 
-        <label className="filter-select">
-          <span className="filter-select__icon" aria-hidden="true"><StarIcon /></span>
-          <span className="sr-only">Minimum rating</span>
-          <select value={minRating} onChange={(event) => setMinRating(event.target.value)}>
-            {RATING_OPTIONS.map((option) => (
-              <option key={option.value || "any"} value={option.value}>{option.label}</option>
-            ))}
-          </select>
-          <ChevronIcon />
-        </label>
+        <FilterSelect
+          icon={<StarIcon />}
+          label="Minimum rating"
+          value={minRating}
+          options={RATING_OPTIONS}
+          onChange={setMinRating}
+        />
 
         {onSurprise ? (
           <button type="button" className="filter-surprise" onClick={onSurprise}>

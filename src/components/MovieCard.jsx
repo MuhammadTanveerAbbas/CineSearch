@@ -46,7 +46,7 @@ const MovieCard = ({ movie, genres = [], onClick, isSaved = false, onToggleWatch
     : `${TMDB_IMAGE_BASE}/w342${poster_path}`;
   const posterSrcSet = !poster_path || imageFailed
     ? undefined
-    : `${TMDB_IMAGE_BASE}/w342${poster_path} 342w, ${TMDB_IMAGE_BASE}/w500${poster_path} 500w`;
+    : `${TMDB_IMAGE_BASE}/w342${poster_path} 342w, ${TMDB_IMAGE_BASE}/w500${poster_path} 500w, ${TMDB_IMAGE_BASE}/w780${poster_path} 780w`;
   const meta = [isTv ? "TV" : "", year, genreNames.join(" · ")].filter(Boolean).join(" · ");
 
   return (
@@ -61,7 +61,7 @@ const MovieCard = ({ movie, genres = [], onClick, isSaved = false, onToggleWatch
           <img
             src={posterSrc}
             srcSet={posterSrcSet}
-            sizes="(min-width: 1024px) 210px, 45vw"
+            sizes="(min-width: 1200px) 230px, (min-width: 900px) 24vw, (min-width: 640px) 31vw, (min-width: 480px) 46vw, 92vw"
             alt={`${displayTitle} poster`}
             loading="lazy"
             decoding="async"

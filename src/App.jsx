@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useDebounce } from "react-use";
+import { lenis } from "./main.jsx";
 import NavBar from "./components/NavBar.jsx";
 import Search from "./components/Search.jsx";
 import MovieCard from "./components/MovieCard.jsx";
@@ -169,7 +170,8 @@ const App = () => {
   );
 
   const goToSection = useCallback((id) => {
-    document.getElementById(id)?.scrollIntoView({ behavior: "smooth", block: "start" });
+    const el = document.getElementById(id);
+    if (el) lenis.scrollTo(el, { offset: -80, duration: 1.2 });
   }, []);
 
   const handleSelectGenre = useCallback(
@@ -270,11 +272,19 @@ const App = () => {
 
       <main>
         <section className="hero" aria-labelledby="hero-title">
-          <div
-            className="hero__bg"
-            aria-hidden="true"
-            style={heroBackdrop ? { backgroundImage: `url(${TMDB_IMAGE_BASE}/w1280${heroBackdrop})` } : undefined}
-          />
+          <div className="hero__bg" aria-hidden="true">
+            {heroBackdrop ? (
+              <img
+                className="hero__bg-img"
+                src={`${TMDB_IMAGE_BASE}/w1280${heroBackdrop}`}
+                srcSet={`${TMDB_IMAGE_BASE}/w780${heroBackdrop} 780w, ${TMDB_IMAGE_BASE}/w1280${heroBackdrop} 1280w, ${TMDB_IMAGE_BASE}/w1920${heroBackdrop} 1920w, ${TMDB_IMAGE_BASE}/original${heroBackdrop} 3840w`}
+                sizes="100vw"
+                alt=""
+                decoding="async"
+                fetchPriority="high"
+              />
+            ) : null}
+          </div>
           <div className="container hero__inner">
             <div className="hero__grid">
               <div className="hero__content">
@@ -314,7 +324,7 @@ const App = () => {
 
               <dl className="hero__stats" aria-label="Directory stats">
                 <div className="hero__stat">
-                  <dt>Trending today</dt>
+                  <dt>Trending</dt>
                   <dd>{trendingMovies.length || "—"}</dd>
                 </div>
                 <div className="hero__stat">
@@ -322,7 +332,7 @@ const App = () => {
                   <dd>{genres.length || "—"}</dd>
                 </div>
                 <div className="hero__stat">
-                  <dt>Your watchlist</dt>
+                  <dt>Watchlist</dt>
                   <dd>{watchlist.length}</dd>
                 </div>
               </dl>
@@ -494,7 +504,7 @@ const App = () => {
         onBrowse={handleMediaChange}
         onSelectGenre={handleSelectGenre}
         onSection={goToSection}
-        onTop={() => window.scrollTo({ top: 0, behavior: "smooth" })}
+        onTop={() => lenis.scrollTo(0, { duration: 1.2 })}
       />
 
       {selectedMovie ? (
