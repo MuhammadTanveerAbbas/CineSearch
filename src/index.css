@@ -1847,28 +1847,15 @@ main {
   background: #1a1726;
   box-shadow: 0 8px 16px rgba(0, 0, 0, 0.3), 0 24px 56px rgba(0, 0, 0, 0.5);
   list-style: none;
-  scrollbar-width: thin;
-  scrollbar-color: rgba(255, 255, 255, 0.15) transparent;
-  -ms-overflow-style: auto;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
   animation: menu-in 180ms cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
 .fselect__menu::-webkit-scrollbar {
-  display: block;
-  width: 4px;
-}
-
-.fselect__menu::-webkit-scrollbar-track {
-  background: transparent;
-}
-
-.fselect__menu::-webkit-scrollbar-thumb {
-  background: rgba(255, 255, 255, 0.15);
-  border-radius: 99px;
-}
-
-.fselect__menu::-webkit-scrollbar-thumb:hover {
-  background: rgba(255, 255, 255, 0.28);
+  display: none;
+  width: 0;
+  height: 0;
 }
 
 .fselect__option {
