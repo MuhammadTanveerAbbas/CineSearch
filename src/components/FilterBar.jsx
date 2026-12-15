@@ -19,6 +19,12 @@ const RATING_OPTIONS = [
 
 const DEFAULT_SORT = "popularity.desc";
 
+const GenreIcon = () => (
+  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <path d="M4 6h16M4 12h10M4 18h6" />
+  </svg>
+);
+
 const SortIcon = () => (
   <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
     <path d="m3 8 4-4 4 4M7 4v16M21 16l-4 4-4-4M17 20V4" />
@@ -83,27 +89,17 @@ const FilterBar = ({
 
   return (
     <div className="filterbar">
-      <div className="filterbar__genres" role="group" aria-label="Filter by genre">
-        <button
-          type="button"
-          className={`chip ${!selectedGenre ? "is-active" : ""}`}
-          onClick={() => setSelectedGenre("")}
-        >
-          All
-        </button>
-        {genres.map((genre) => (
-          <button
-            key={genre.id}
-            type="button"
-            className={`chip ${selectedGenre === genre.name ? "is-active" : ""}`}
-            onClick={() => setSelectedGenre(genre.name)}
-          >
-            {genre.name}
-          </button>
-        ))}
-      </div>
-
       <div className="filterbar__selects">
+        <FilterSelect
+          icon={<GenreIcon />}
+          label="Genre"
+          value={selectedGenre}
+          options={[
+            { value: "", label: "All" },
+            ...genres.map((genre) => ({ value: genre.name, label: genre.name })),
+          ]}
+          onChange={setSelectedGenre}
+        />
         <FilterSelect
           icon={<SortIcon />}
           label="Sort titles"

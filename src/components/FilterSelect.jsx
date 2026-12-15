@@ -12,12 +12,9 @@ const CheckIcon = () => (
   </svg>
 );
 
-const MENU_MAX_HEIGHT = 300;
-
 const FilterSelect = ({ icon, label, value, options = [], onChange }) => {
   const [open, setOpen] = useState(false);
   const [activeIndex, setActiveIndex] = useState(0);
-  const [opensUp, setOpensUp] = useState(false);
   const rootRef = useRef(null);
   const triggerRef = useRef(null);
   const menuRef = useRef(null);
@@ -43,11 +40,6 @@ const FilterSelect = ({ icon, label, value, options = [], onChange }) => {
   }, [open, activeIndex]);
 
   const openMenu = () => {
-    const rect = triggerRef.current?.getBoundingClientRect();
-    if (rect) {
-      const spaceBelow = window.innerHeight - rect.bottom;
-      setOpensUp(spaceBelow < Math.min(MENU_MAX_HEIGHT, window.innerHeight * 0.45) && rect.top > spaceBelow);
-    }
     setActiveIndex(selectedIndex);
     setOpen(true);
   };
@@ -125,7 +117,7 @@ const FilterSelect = ({ icon, label, value, options = [], onChange }) => {
 
       {open ? (
         <ul
-          className={`fselect__menu ${opensUp ? "fselect__menu--up" : ""}`}
+          className="fselect__menu"
           id={listId}
           ref={menuRef}
           role="listbox"
@@ -133,6 +125,7 @@ const FilterSelect = ({ icon, label, value, options = [], onChange }) => {
           tabIndex={-1}
           aria-activedescendant={`${listId}-${activeIndex}`}
           onKeyDown={onMenuKeyDown}
+          onWheel={(e) => e.stopPropagation()}
         >
           {options.map((option, index) => (
             <li

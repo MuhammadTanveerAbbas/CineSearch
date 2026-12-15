@@ -126,8 +126,8 @@ const MovieModal = ({ movie, onClose, onSelectMovie, isSaved = false, onToggleWa
   const runtimeValue =
     runtime || (Array.isArray(episode_run_time) ? episode_run_time[0] : null) || null;
   const year = releaseDate ? String(releaseDate).slice(0, 4) : "";
-  const posterSrc = poster_path ? `${TMDB_IMAGE_BASE}/w500${poster_path}` : "/no-movie.webp";
-  const backdropSrc = backdrop_path ? `${TMDB_IMAGE_BASE}/w1280${backdrop_path}` : null;
+  const posterSrc = poster_path ? `${TMDB_IMAGE_BASE}/w780${poster_path}` : "/no-movie.webp";
+  const backdropSrc = backdrop_path ? `${TMDB_IMAGE_BASE}/original${backdrop_path}` : null;
   const ratingValue = typeof vote_average === "number" ? vote_average.toFixed(1) : "N/A";
   const languageValue = original_language ? original_language.toUpperCase() : "Not available";
   const genreObjects = Array.isArray(genres) ? genres : [];
